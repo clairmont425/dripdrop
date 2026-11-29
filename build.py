@@ -349,6 +349,10 @@ def picks_index() -> str:
   <img src="../img/picks/photo_15.jpg" alt="" loading="lazy">
   <div><em>Gift guide &middot; last-minute</em><h3>Last-minute gift guide</h3><p>One pick each for the
   dog person, the cook, the organizer and the creator.</p></div>
+</a>
+<a class="pk big" href="gift-books.html">
+  <img src="../img/picks/photo_29.jpg" alt="" loading="lazy">
+  <div><em>{BOOKS_GIFTS['kicker']}</em><h3>{BOOKS_GIFTS['title']}</h3><p>{BOOKS_GIFTS['lede']}</p></div>
 </a>"""
     body = f"""<main class="pmain">
 {disclosure_bar(root)}
@@ -651,6 +655,102 @@ HOME_GIFTS = {
 }
 
 
+# ---------------------------------------------------------------- gift books (WIDE_NET niche #2)
+# Never a specific title/cover - a real book cover is someone else's copyrighted art, a harder line
+# than "no Amazon product imagery" (AMAZON_RULES section 1). Picks are categories, not titles; the
+# search link lets the buyer choose the actual book themselves.
+BOOKS_GIFTS = {
+    "kicker": "Gift guide",
+    "title": "Gift books",
+    "lede": "A $16-30 book is the easiest gift to get right and the easiest to get wrong - these are "
+            "the specs that actually decide whether it gets read, not just unwrapped.",
+    "items": [
+        dict(id="coffee-table", name="Coffee-table photography book", call="Trim size, then paper weight",
+             photo=29,
+             check=["A large trim size (10\" or bigger) - a small coffee-table book looks like a mistake on "
+                    "an actual coffee table.",
+                    "Stated paper weight (120gsm+) for photo books - thin paper shows through and feels cheap.",
+                    "A single clear subject (one photographer, one place, one era) rather than a vague "
+                    "\"best of\" compilation."],
+             skip="They don't have coffee-table surface to put it on - this is a display object as much "
+                  "as a book.",
+             term="large coffee table photography book hardcover"),
+        dict(id="kids-picture-book", name="Illustrated kids' picture book", call="Reading level, then page count",
+             photo=30,
+             check=["A stated age/reading-level range that matches the child, not just \"ages 3+\" on "
+                    "every cover.",
+                    "Page count against attention span - 32 pages for a toddler, 40-48 for an older "
+                    "reader.",
+                    "Hardcover for a read-aloud keepsake; paperback if it's going straight into a "
+                    "backpack."],
+             skip="The child already has a stack of unread picture books - a chapter-book step-up is the "
+                  "more useful gift.",
+             term="illustrated children's picture book hardcover"),
+        dict(id="bedtime-collection", name="Bedtime story collection", call="Story length, then collection size",
+             photo=31,
+             check=["Individual story length matched to the actual bedtime routine (5 vs 15 minutes).",
+                    "A fixed, sizable story count so it lasts past the first week.",
+                    "Large print and generous line spacing if an adult reads it aloud in low light."],
+             skip="Bedtime is already a single long chapter book - a short-story collection competes "
+                  "with that routine instead of fitting it.",
+             term="bedtime story collection book for kids"),
+        dict(id="road-trip-activity", name="Road-trip activity book", call="Binding, then mess-free format",
+             photo=32,
+             check=["A binding that lies flat or spiral-bound - a book that snaps shut mid-page is the "
+                    "#1 complaint on this category.",
+                    "A mess-free format (no loose crayons/markers needed) for an actual moving car.",
+                    "Page count matched to the trip length, not a 300-page book for a 2-hour drive."],
+             skip="The trip is under an hour - a shorter single-pad activity book is the better fit.",
+             term="mess free travel activity book spiral bound"),
+        dict(id="guided-journal", name="Guided journal", call="Prompt structure, then page count",
+             photo=33,
+             check=["A stated prompt structure (daily/weekly, guided questions) rather than blank pages "
+                    "with a theme printed on the cover.",
+                    "A page count that matches the stated duration (a \"daily\" journal needs 365+ pages).",
+                    "Lay-flat or spiral binding if it's going to be written in on a lap, not a desk."],
+             skip="They already keep a journal they like - a new structure can break a habit that's "
+                  "working, not help it.",
+             term="guided journal daily prompts hardcover"),
+        dict(id="cookbook", name="Cookbook", call="Binding that lies flat, then recipe count", photo=34,
+             check=["A binding that lies flat open on a counter (spiral or lay-flat hardcover) - this is "
+                    "the single biggest kitchen-use complaint.",
+                    "A stated recipe count and whether photos accompany each one, not just the cover "
+                    "recipes.",
+                    "One clear cuisine or technique focus rather than a general \"everything\" cookbook "
+                    "they already have one of."],
+             skip="They already own the flagship book in that cuisine - check their shelf before "
+                  "duplicating it.",
+             term="cookbook lay flat binding hardcover"),
+        dict(id="desk-calendar", name="Page-a-day desk calendar", call="Base included, then page count", photo=35,
+             check=["The calendar base/stand is included - some are page-refills only and arrive useless "
+                    "without last year's base.",
+                    "365 pages confirmed for the actual year, not a generic undated product photo.",
+                    "Page size matched to an actual desk - some are small enough to get lost under "
+                    "papers."],
+             skip="They already have a base and just need next year's refill pages - check before "
+                  "buying the full stand again.",
+             term="page a day desk calendar with base"),
+        dict(id="boxed-set", name="Boxed children's book set", call="Reading order, then box durability", photo=36,
+             check=["A reading-order-numbered spine or box insert, so a series doesn't get read out of "
+                    "order.",
+                    "A sturdy slipcase, not a flimsy printed sleeve that tears on first use.",
+                    "Matches a series the child has already shown interest in, not a cold-start new "
+                    "series."],
+             skip="They've already read part of the series in library copies - check which books "
+                  "before duplicating ones they own.",
+             term="boxed set childrens book series hardcover"),
+        dict(id="large-print", name="Large-print edition", call="Confirm large-print, then font size", photo=37,
+             check=["The listing explicitly says \"large print\" in the title/edition - regular editions "
+                    "look identical in a thumbnail.",
+                    "A stated font size (16pt+) rather than just the word \"large\".",
+                    "Lighter weight / softcover if it's for reading in bed or a chair, not a desk."],
+             skip="They've said they prefer e-readers with adjustable text size - a large-print physical "
+                  "edition solves a problem they don't have.",
+             term="large print edition book 16pt font"),
+    ],
+}
+
+
 # ---------------------------------------------------------------- last-minute holiday gift guide
 # WIDE_NET.md niche #6: the 1-20 Dec "late gift" surge, reusing items + photos already built for the
 # other four guides - $0 marginal cost, new combinable content for the Pinterest surge window.
@@ -822,6 +922,42 @@ including ones we don't link.</div></section>
     return page("Kitchen gifts - DripDrop Picks", g["lede"], body, root, cls="pk-page")
 
 
+def gift_books() -> str:
+    root = "../"
+    g = BOOKS_GIFTS
+    items_html = []
+    for n, it in enumerate(g["items"], 1):
+        checks = "".join(f"<li>{html.escape(x)}</li>" for x in it["check"])
+        items_html.append(f"""<article class="it" id="{it['id']}">
+  <figure><img src="../img/picks/photo_{it['photo']:02d}.jpg" alt="{html.escape(it['name'])} - generic example" loading="lazy">
+    <figcaption>AI-generated photo &middot; generic example, not a specific book</figcaption></figure>
+  <div class="tx">
+    <span class="num">{n:02d}</span>
+    <h2>{html.escape(it['name'])}</h2>
+    <span class="call">{html.escape(it['call'])}</span>
+    <h4>What to check</h4><ul>{checks}</ul>
+    <p class="skip"><b>Skip it if</b> {html.escape(it['skip'])}</p>
+    <a class="btn" href="{amazon_search(it['term'])}" target="_blank" rel="sponsored nofollow noopener">Search Amazon for {html.escape(it['name'].lower())} &rarr;</a>
+    <small class="ad">#ad &middot; affiliate link</small>
+  </div>
+</article>""")
+    body = f"""<main class="pmain">
+{disclosure_bar(root)}
+<section class="phero"><p class="kick">{g['kicker']}</p><h1>{g['title']}</h1><p class="sub">{g['lede']}</p>
+<div class="notest"><b>We have not tested these products.</b> This page is a buying filter, not a
+review: it tells you which specs decide whether the book works as a gift, so you can judge any
+listing - including ones we don't link. We never name a specific title, so you pick the book;
+we just tell you what to check first.</div></section>
+{''.join(items_html)}
+<section class="cross"><h3>If it's for a kid who colors</h3><p>We publish our own coloring books under
+Nick Colorful - free printable samples, then the full book on Amazon.</p>
+<a class="btn ghost" href="../books/index.html">See our coloring books &rarr;</a></section>
+<section class="cross"><h3>While you're here</h3><p>We make custom portraits of your pet on tees, mugs and canvas.</p>
+<a class="btn ghost" href="../index.html#pets">See the pet portraits &rarr;</a></section>
+</main>"""
+    return page("Gift books - DripDrop Picks", g["lede"], body, root, cls="pk-page")
+
+
 def links_page(c: dict) -> str:
     root = "../"
     tee = next(l for l in c["pets"] if short(l["title"]) == "Custom Pet Portrait Tee")
@@ -831,6 +967,7 @@ def links_page(c: dict) -> str:
             ("Kitchen gift guide (#ad)", "../picks/kitchen-gifts.html"),
             ("Home organization gift guide (#ad)", "../picks/home-organization.html"),
             ("Last-minute gift guide (#ad)", "../picks/last-minute-gifts.html"),
+            ("Gift books (#ad)", "../picks/gift-books.html"),
             ("Free printable coloring pages", "../free/index.html"),
             ("Shop everything on Etsy", ETSY_SHOP)]
     btns = "".join(f'<a class="lk" href="{u}">{html.escape(t)}<span>&rarr;</span></a>' for t, u in rows)
@@ -853,6 +990,7 @@ def main() -> None:
              "picks/kitchen-gifts.html": kitchen_gifts(),
              "picks/home-organization.html": home_organization(),
              "picks/last-minute-gifts.html": last_minute_gifts(c),
+             "picks/gift-books.html": gift_books(),
              **{f"picks/{k}.html": guide(k) for k in PICKS}}
     for rel, text in files.items():
         p = DIST / rel
@@ -870,7 +1008,7 @@ def main() -> None:
     for k in PICKS:
         t = files[f"picks/{k}.html"]
         assert AMAZON_SENTENCE in t and "#ad" in t and "We have not tested" in t and f"tag={TAG}" in t, k
-    for k in ("gifts-for-dog-people", "kitchen-gifts", "home-organization", "last-minute-gifts"):
+    for k in ("gifts-for-dog-people", "kitchen-gifts", "home-organization", "last-minute-gifts", "gift-books"):
         t = files[f"picks/{k}.html"]
         assert AMAZON_SENTENCE in t and "#ad" in t and "We have not tested" in t and f"tag={TAG}" in t, k
     # books page: Amazon sentence + #ad present, no bare prices, every amazon.com link is sponsored+tagged
