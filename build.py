@@ -759,7 +759,7 @@ def last_minute_gifts(c: dict) -> str:
     feed_walk = {it["id"]: it for it in PICKS["feeding"]["items"] + PICKS["walks"]["items"]}
     kitchen_by_id = {it["id"]: it for it in KITCHEN_GIFTS["items"]}
     home_by_id = {it["id"]: it for it in HOME_GIFTS["items"]}
-    tee = next(l for l in c["pets"] if short(l["title"]) == "Custom Pet Portrait Tee")
+    tee = next(l for l in c["pets"] if str(l["id"]) == "4587453412")   # Over the Moon tee (by id: titles change)
 
     def amazon_card(it: dict) -> str:
         checks = "".join(f"<li>{html.escape(x)}</li>" for x in it["check"][:2])
@@ -960,7 +960,7 @@ Nick Colorful - free printable samples, then the full book on Amazon.</p>
 
 def links_page(c: dict) -> str:
     root = "../"
-    tee = next(l for l in c["pets"] if short(l["title"]) == "Custom Pet Portrait Tee")
+    tee = next(l for l in c["pets"] if str(l["id"]) == "4587453412")   # Over the Moon tee (by id: titles change)
     rows = [("Custom pet portrait tee", tee["url"]), ("Ugly Christmas sweaters", "../index.html#holiday"),
             ("Tie-dye & graphic tees", "../index.html#tees"), ("DripDrop Picks: pet gear filters (#ad)", "../picks/index.html"),
             ("Gifts for dog people (#ad)", "../picks/gifts-for-dog-people.html"),
