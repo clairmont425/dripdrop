@@ -9,6 +9,7 @@ AI-generated generic examples of each category and are labelled as such.
 """
 from __future__ import annotations
 
+import datetime
 import html
 import json
 import os
@@ -97,14 +98,46 @@ def short(title: str) -> str:
     return re.sub(r"\s+", " ", t)
 
 
-def card(l: dict, root: str) -> str:
+def card(l: dict, root: str, note: str = "") -> str:
     n = len(l["imgs"])
     alt = html.escape(short(l["title"]))
     hover = (f'<img class="b" src="{root}img/shop/{l["id"]}_1.jpg" alt="" loading="lazy">' if n > 1 else "")
+    gm = f'<p class="gm">{html.escape(note)}</p>' if note else ""
     return f"""<a class="card" href="{l['url']}" target="_blank" rel="noopener">
   <div class="ph"><img class="a" src="{root}img/shop/{l['id']}_0.jpg" alt="{alt}" loading="lazy">{hover}</div>
-  <div class="meta"><span class="nm">{alt}</span><span class="pr">${l['price']:.2f}</span></div>
+  <div class="meta"><span class="nm">{alt}</span><span class="pr">${l['price']:.2f}</span></div>{gm}
 </a>"""
+
+
+# ---------------------------------------------------------------- SEO: canonical URLs + JSON-LD
+def abs_url(rel: str) -> str:
+    """docs-relative path -> absolute public URL (index.html collapses to its directory, as in the sitemap)."""
+    return SITE + (rel[: -len("index.html")] if rel.endswith("index.html") else rel)
+
+
+def ld_product(l: dict) -> dict:
+    """schema.org Product for one Etsy listing: only live listings.json data, no ratings/reviews."""
+    return {"@type": "Product", "name": short(l["title"]), "image": SITE + f"img/shop/{l['id']}_0.jpg",
+            "url": l["url"], "brand": {"@type": "Brand", "name": "DripDrop"},
+            "offers": {"@type": "Offer", "price": f"{l['price']:.2f}", "priceCurrency": "USD",
+                       "availability": "https://schema.org/InStock", "url": l["url"]}}
+
+
+def ld_itemlist(name: str, listings: list[dict]) -> dict:
+    return {"@type": "ItemList", "name": name, "numberOfItems": len(listings),
+            "itemListElement": [{"@type": "ListItem", "position": i, "item": ld_product(l)}
+                                for i, l in enumerate(listings, 1)]}
+
+
+def ld_script(nodes: list[dict]) -> str:
+    data = json.dumps({"@context": "https://schema.org", "@graph": nodes}, ensure_ascii=False, indent=1)
+    return '<script type="application/ld+json">\n' + data.replace("</", "<\\/") + "\n</script>"
+
+
+def with_canonical(text: str, rel: str) -> str:
+    assert text.count("</head>") == 1, rel
+    u = abs_url(rel)
+    return text.replace("</head>", f'<link rel="canonical" href="{u}">\n<meta property="og:url" content="{u}">\n</head>')
 
 
 # ---------------------------------------------------------------- picks content
@@ -201,7 +234,8 @@ FONTS = ("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght
          "&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap")
 
 
-def page(title: str, desc: str, body: str, root: str, impact: bool = False, cls: str = "") -> str:
+def page(title: str, desc: str, body: str, root: str, impact: bool = False, cls: str = "",
+         ld: list[dict] | None = None) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -216,6 +250,7 @@ def page(title: str, desc: str, body: str, root: str, impact: bool = False, cls:
 <link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="{root}assets/site.css">
 <link rel="icon" href="{root}assets/favicon.svg">
+{ld_script(ld) if ld else ''}
 </head>
 <body class="{cls}">
 <header class="top">
@@ -239,6 +274,7 @@ def page(title: str, desc: str, body: str, root: str, impact: bool = False, cls:
   <div class="fr">
     <a href="{ETSY_SHOP}" target="_blank" rel="noopener">Etsy</a>
     <a href="{IG}" target="_blank" rel="noopener">Instagram</a>
+    <a href="{root}custom-pet-shirts/index.html">Custom pet shirts by style</a>
     <a href="{root}picks/index.html">DripDrop Picks</a>
     <a href="{root}free/index.html">Free coloring pages</a>
     <a href="{root}disclosure.html">Affiliate disclosure</a>
@@ -292,6 +328,7 @@ def home(c: dict) -> str:
 <section class="sec" id="pets">
   <div class="sh"><h2>Pet portraits</h2><p>Seven styles, one upload. Tees, canvas, mugs, ornaments, blankets.</p></div>
   <div class="grid">{grid('pets')}</div>
+  <p class="more"><a href="{PET_SHIRTS}/index.html">Shop custom pet shirts by style &rarr;</a></p>
 </section>
 
 <section class="sec dark" id="holiday">
@@ -320,9 +357,14 @@ def home(c: dict) -> str:
   </a>
 </section>
 </main>"""
+    shown = c["pets"] + c["holiday"] + c["tiedye"][:8] + c["tees"]   # exactly the cards on the page
+    store = {"@type": "OnlineStore", "@id": SITE + "#store", "name": "DripDrop", "url": SITE,
+             "description": "Made-to-order tees, sweaters and custom pet portraits, sold through our Etsy shop.",
+             "sameAs": [ETSY_SHOP, IG]}
     return page("DripDrop - custom pet portraits, tees & ugly sweaters",
                 "Turn your dog or cat into a portrait on a tee, canvas or mug. Plus tie-dye, graphic tees, holiday "
-                "sweaters and DripDrop Picks buying filters for pet gear.", body, root, impact=True, cls="home")
+                "sweaters and DripDrop Picks buying filters for pet gear.", body, root, impact=True, cls="home",
+                ld=[store, ld_itemlist("DripDrop shop", shown)])
 
 
 def picks_index() -> str:
@@ -976,6 +1018,183 @@ def links_page(c: dict) -> str:
     return page("DripDrop - links", "DripDrop shop and picks.", body, root, cls="lk-page")
 
 
+# ---------------------------------------------------------------- custom pet shirt style pages (SEO landing pages)
+# One keyword-led page per portrait style, listing every garment that style comes on. Listings are pinned by
+# Etsy id (titles change); copy describes the artwork from the listings themselves - no reviews, no likeness
+# guarantees, no sale/discount language (prices come live from listings.json and may change).
+PET_SHIRTS = "custom-pet-shirts"
+AI_MODEL_NOTE = ("Model photos are AI-generated. Each listing photo shows an example portrait; yours is made "
+                 "from your own pet's photos.")
+STYLES = [
+    dict(slug="renaissance", name="Renaissance", kw="Renaissance",
+         desc="Turn a photo of your dog or cat into a Renaissance oil-painting portrait shirt. Free proof before "
+              "printing, made to order. Unisex, women's and baby tees.",
+         look="Your dog or cat as a museum-style oil portrait: crimson velvet, white ermine and a jewelled crown, "
+              "painted with deep shadow and visible brushwork. It is a deliberately dark, moody painting, the kind "
+              "of portrait you would expect to find in a gallery hallway, and it is made fresh for every order from "
+              "the photos you send.",
+         tip="Glasses carry over into the painting; hats do not. A clear, front-facing photo in good light gives "
+             "the face the most to work from.",
+         ids=[4587459594, 4635766161, 4635769028]),
+    dict(slug="medieval-knight", name="Medieval Knight", kw="Medieval Knight",
+         desc="Your dog or cat in polished plate armour under a stormy sky, printed on a custom shirt from your "
+              "photo. Free proof first, one revision included.",
+         look="Your dog or cat in full polished steel plate armour, sword in hand, under a black storm sky split "
+              "by lightning. The head is always left bare, with no helmet or visor, so the whole face stays "
+              "visible inside the armour.",
+         tip="Glasses carry over; hats do not. Because the body is in armour, the face does most of the work: a "
+             "sharp, well-lit shot of the face matters more than a full-body picture.",
+         ids=[4587458323, 4635766259, 4635769152]),
+    dict(slug="royal", name="Royal Portrait", kw="Royal Portrait",
+         desc="A royal portrait of your dog or cat as a king or queen in ermine robes, made from your photo and "
+              "printed on a shirt to order. Proof before printing.",
+         look="Your dog or cat crowned as a king or queen, in ermine coronation robes against a shadowed throne "
+              "room. The portrait is composed close, head and shoulders, so the face stays the focus and reads "
+              "clearly from across a room. A fitting gift for the pet who already runs the house.",
+         tip="Glasses carry over; hats do not. Send a photo where the eyes and muzzle are not blocked and the "
+             "light is even.",
+         ids=[4587457219, 4635767422, 4635766817]),
+    dict(slug="90s-rapper", name="90s Rapper", kw="90s Rapper",
+         desc="Put your dog or cat on a 90s hip hop album cover: gold rope chain, backwards snapback, spray-paint "
+              "wall. Custom shirt from your photo, proof first.",
+         look="Your dog or cat on a 90s hip hop album cover: heavy gold rope chain, backwards snapback and a wall "
+              "of spray-paint colour behind. The eyes stay uncovered and the face stays front and centre, so no "
+              "sunglasses hide the features that make your pet look like your pet.",
+         tip="Any clear photo works. One taken at eye level, with the face in focus and nothing covering the "
+             "muzzle, gives the most natural result.",
+         ids=[4587458957, 4635768396, 4635767143]),
+    dict(slug="pop-art", name="Pop Art", kw="Pop Art",
+         desc="A four-panel pop art portrait of your dog or cat in bright neon colourways, printed on a custom "
+              "shirt from your photo. Free proof, made to order.",
+         look="Your dog or cat repeated across four panels in four bright neon colourways, in a Warhol-style pop "
+              "art grid: one face, four colour moods. Of all our styles, this is the one that keeps accessories "
+              "best. Baseball caps, prescription glasses and sunglasses usually survive the transformation.",
+         tip="If your pet has a signature cap, bandana or pair of glasses, include a photo of that look; this "
+             "style is the most likely to carry it over.",
+         ids=[4587430252, 4635766451, 4635767343]),
+    dict(slug="howling-moon", name="Howling Moon", kw="Howling Moon",
+         desc="Your dog or cat howling at a giant full moon over cliffs, pines and a waterfall: the Wild Spirit "
+              "design, made from your photo. Proof before printing.",
+         look="Your dog or cat in a moonlit wilderness scene, in three poses: one howling inside a giant full "
+              "moon, one sitting on the left cliff and one standing on the right, with a waterfall and pine forest "
+              "between them. This is our Wild Spirit design, printed with no text.",
+         tip="Send one straight-on photo and, if you can, one from the side. The side angle helps us build the "
+             "three different poses and get the profile right.",
+         related=("moon-with-name", "Want your pet's name over the moon? See the moon shirt with name."),
+         ids=[4587459813, 4635766695, 4635767655]),
+    dict(slug="moon-with-name", name="Moon Shirt With Name", kw="Moon",
+         title="Custom Dog & Cat Moon Shirts With Name, from Your Photo | DripDrop",
+         desc="The Over the Moon shirt: three poses of your dog or cat under a full moon, with their name arched "
+              "in gold. Unisex, oversized, women's and baby tees.",
+         look="Our Over the Moon design: three poses of your dog or cat under a full moon, with misty pines and a "
+              "waterfall behind, and your pet's name arched in gold across the top. Type the name, or any short "
+              "text up to about 12 letters, when you order. Leave it blank and the artwork is printed with no "
+              "text at all.",
+         tip="As with our other moon design, a front photo plus a side photo gives the best result for the three "
+             "poses.",
+         related=("howling-moon", "Prefer the scene without a name? See the howling moon shirt."),
+         ids=[4587453412, 4587487154, 4635766571, 4592811384, 4635769602]),
+]
+STYLE_BY_SLUG = {s["slug"]: s for s in STYLES}
+
+
+def style_title(s: dict) -> str:
+    return s.get("title") or f"Custom {s['kw']} Dog & Cat Shirts from Your Photo | DripDrop"
+
+
+def garment(title: str) -> str:
+    """Which shirt a listing is, read off its Etsy title (the brand/cut words the listing itself uses)."""
+    for pat, label in ((r"Oversized", "Oversized boxy tee"), (r"Slim Fit", "Women's slim-fit tee"),
+                       (r"Micro Rib", "Women's micro rib baby tee"), (r"Softstyle", "Women's Softstyle tee"),
+                       (r"Comfort Colors", "Unisex Comfort Colors tee")):
+        if re.search(pat, title):
+            return label
+    return "Unisex tee"
+
+
+def style_listings(c: dict, s: dict) -> list[dict]:
+    by_id = {int(l["id"]): l for l in c["pets"]}
+    missing = [i for i in s["ids"] if i not in by_id]
+    if missing:
+        print(f"WARNING {s['slug']}: listing ids not in listings.json, skipped: {missing}")
+    out = [by_id[i] for i in s["ids"] if i in by_id]
+    assert out, f"style {s['slug']} has no live listings"
+    return out
+
+
+HOW_IT_WORKS = """<section class="howto"><h2>How it works</h2>
+<ol>
+<li>Choose a shirt. Each one opens the listing in our Etsy shop, where you pick your size.</li>
+<li>Upload one or two clear, well-lit photos of your pet in the personalization box when you order.</li>
+<li>Our AI process builds the portrait from your photos, aiming to match your pet's likeness as closely as
+possible.</li>
+<li>We send you a free proof before anything is printed.</li>
+<li>One revision is included for creative changes such as the pose, the layout or small details. Extra rounds
+are $15 each.</li>
+<li>Once you approve the proof, your shirt is made to order and ships from our print partner. Your delivery
+estimate is shown at checkout on Etsy.</li>
+</ol>{extra}</section>"""
+
+
+def style_page(c: dict, s: dict) -> str:
+    root = "../"
+    ls = style_listings(c, s)
+    cards = "\n".join(card(l, root, garment(l["title"])) for l in ls)
+    others = "".join(f'<a href="{o["slug"]}.html">{html.escape(o["name"])}</a>' for o in STYLES if o is not s)
+    related = ""
+    if s.get("related"):
+        slug, text = s["related"]
+        related = f'<p><a class="ul" href="{slug}.html">{html.escape(text)}</a></p>'
+    body = f"""<main class="pmain">
+<section class="phero"><p class="kick">Custom pet portrait shirts &middot; {html.escape(s['name'])}</p>
+<h1>Custom {html.escape(s['kw'])}<br><em>dog &amp; cat shirts</em></h1>
+<p class="sub">{html.escape(s['look'])}</p>{related}</section>
+<section class="cross" id="shirts"><h2>Pick your shirt</h2>
+<p>{len(ls)} shirts in the {html.escape(s['name'])} style. Each opens on Etsy, where you upload your photo.</p>
+<div class="grid">{cards}</div>
+<small class="ad">{AI_MODEL_NOTE}</small></section>
+{HOW_IT_WORKS.format(extra=f'<p><b>For this style:</b> {html.escape(s["tip"])}</p>')}
+<section class="howto"><h2>More pet portrait styles</h2>
+<nav class="toc">{others}<a href="index.html">All styles</a></nav></section>
+</main>"""
+    return page(style_title(s), s["desc"], body, root, cls="pk-page",
+                ld=[ld_itemlist(f"Custom {s['name']} pet shirts", ls)])
+
+
+def styles_index(c: dict) -> str:
+    root = "../"
+    tiles = []
+    for s in STYLES:
+        ls = style_listings(c, s)
+        lead = ls[0]
+        tiles.append(f"""<a class="card" href="{s['slug']}.html">
+  <div class="ph"><img class="a" src="../img/shop/{lead['id']}_0.jpg" alt="{html.escape(short(lead['title']))}" loading="lazy"></div>
+  <div class="meta"><span class="nm">{html.escape(s['name'])}</span><span class="pr">{len(ls)} shirts</span></div>
+  <p class="gm">{html.escape(s['look'].split('. ')[0])}.</p>
+</a>""")
+    body = f"""<main class="pmain">
+<section class="phero"><p class="kick">Custom pet portrait shirts</p><h1>Your pet's portrait,<br><em>on a shirt.</em></h1>
+<p class="sub">Seven portrait styles, each made from a photo of your dog or cat and printed to order. Pick a style to
+see every shirt it comes on: unisex Comfort Colors tees, women's tees and micro rib baby tees, plus oversized and
+slim-fit cuts of the moon shirt with name. Every order gets a free proof before printing.</p></section>
+<section class="cross"><h2>Choose a style</h2>
+<p>Each style page shows every shirt it comes on, with live prices from our Etsy shop.</p>
+<div class="grid">{''.join(tiles)}</div>
+<small class="ad">{AI_MODEL_NOTE}</small></section>
+{HOW_IT_WORKS.format(extra='')}
+<section class="cross"><h2>Not a shirt person?</h2><p>The same portraits also come on canvas, mugs, ornaments and
+blankets.</p><a class="btn ghost" href="../index.html#pets">See every pet portrait product &rarr;</a></section>
+</main>"""
+    ld = {"@type": "ItemList", "name": "Custom pet portrait shirt styles", "numberOfItems": len(STYLES),
+          "itemListElement": [{"@type": "ListItem", "position": i, "name": f"Custom {s['name']} pet shirts",
+                               "url": abs_url(f"{PET_SHIRTS}/{s['slug']}.html")}
+                              for i, s in enumerate(STYLES, 1)]}
+    return page("Custom Pet Portrait Shirts from Your Photo: 7 Styles | DripDrop",
+                "Custom dog and cat portrait shirts made from your photo, in seven styles: Renaissance, knight, "
+                "royal, 90s rapper, pop art and two moon designs. Free proof first.", body, root, cls="pk-page",
+                ld=[ld])
+
+
 def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -991,16 +1210,19 @@ def main() -> None:
              "picks/home-organization.html": home_organization(),
              "picks/last-minute-gifts.html": last_minute_gifts(c),
              "picks/gift-books.html": gift_books(),
-             **{f"picks/{k}.html": guide(k) for k in PICKS}}
+             **{f"picks/{k}.html": guide(k) for k in PICKS},
+             f"{PET_SHIRTS}/index.html": styles_index(c),
+             **{f"{PET_SHIRTS}/{s['slug']}.html": style_page(c, s) for s in STYLES}}
+    files = {rel: with_canonical(text, rel) for rel, text in files.items()}
     for rel, text in files.items():
         p = DIST / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
     (DIST / ".nojekyll").write_text("")
-    sitemap_urls = [SITE + ("" if rel == "index.html" else rel.replace("index.html", "")) for rel in files]
+    lastmod = datetime.date.today().isoformat()   # build date
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-               + "".join(f"  <url><loc>{u}</loc></url>\n" for u in sitemap_urls)
+               + "".join(f"  <url><loc>{abs_url(rel)}</loc><lastmod>{lastmod}</lastmod></url>\n" for rel in files)
                + "</urlset>\n")
     (DIST / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")

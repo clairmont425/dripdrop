@@ -191,3 +191,17 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold)}
 .fp h3{font:700 20px/1.2 var(--body)}
 .fp .btn{background:var(--ink);color:var(--paper);padding:11px 18px}
 @media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+
+/* custom pet shirt style pages */
+.card .gm{font-size:13px;color:var(--mute);padding:2px 2px 0}
+.cross h2{font:800 34px/1 var(--disp);letter-spacing:-.03em}
+.cross .grid{margin-top:8px}
+.cross .ad{margin-top:18px}
+.howto{margin-top:40px;padding-top:36px;border-top:1px solid rgba(18,18,20,.12);max-width:52em}
+.howto h2{font:800 clamp(30px,3.4vw,46px)/1 var(--disp);letter-spacing:-.035em;margin-bottom:16px}
+.howto ol{padding-left:1.4em}
+.howto li{padding:6px 0 6px 4px}
+.howto p{margin-top:16px;color:#4a463f}
+.howto .toc{margin-top:0}
+.phero a.ul,.howto a.ul{text-decoration:underline;text-underline-offset:3px}
+.phero p a.ul{display:inline-block;margin-top:18px;font-weight:600}
