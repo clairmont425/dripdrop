@@ -379,6 +379,11 @@ def picks_index() -> str:
   <div><em>Gift guide</em><h3>Gifts for dog people</h3><p>Our own pet portraits, plus the dog-gear
   buying filters.</p></div>
 </a>
+<a class="pk big" href="gifts-for-cat-people.html">
+  <img src="../img/picks/photo_38.jpg" alt="" loading="lazy">
+  <div><em>Gift guide</em><h3>Gifts for cat people</h3><p>Our own pet portraits, plus the cat-gear
+  buying filters.</p></div>
+</a>
 <a class="pk big" href="kitchen-gifts.html">
   <img src="../img/picks/photo_11.jpg" alt="" loading="lazy">
   <div><em>{KITCHEN_GIFTS['kicker']}</em><h3>{KITCHEN_GIFTS['title']}</h3><p>{KITCHEN_GIFTS['lede']}</p></div>
@@ -793,6 +798,74 @@ BOOKS_GIFTS = {
 }
 
 
+# ---------------------------------------------------------------- gifts for cat people
+# Pet niche (3% Amazon rate), same guardrail as gifts-for-dog-people.html but for cat gear - every
+# prior pet pin/page (feeding/walks/gifts-for-dog-people) only ever covered dogs. DripDrop's own pet
+# portraits are already dog-or-cat generic (listings.json), so the Etsy cross-sell reuses the same
+# 4 products as the dog page.
+CAT_GIFTS = {
+    "kicker": "Gift guide",
+    "title": "Cat gifts",
+    "lede": "Cat gear looks interchangeable in a thumbnail. These are the specs that actually decide "
+            "whether it gets used after the first week.",
+    "items": [
+        dict(id="cat-tree", name="Cat tree or scratching post", call="Post material, then base width", photo=38,
+             check=["Sisal-rope-wrapped posts, not carpet - carpet wears smooth and loses a usable "
+                    "scratching edge far faster.",
+                    "A base wide enough relative to the tower's height - a tall tower on a narrow base "
+                    "tips.",
+                    "Perch diameter and padding thickness if the cat is expected to sleep up top, not "
+                    "just scratch at the base."],
+             skip="Your cat already has a scratching surface it actually uses - replacing a habit that "
+                  "works just adds clutter.",
+             term="cat tree sisal scratching post stable base"),
+        dict(id="automatic-feeder", name="Automatic/gravity cat feeders", call="Portion control, then backup",
+             photo=39,
+             check=["Portion-controlled dispensing (grams or cups per meal), not a gravity hopper that "
+                    "dumps the whole bowl at once.",
+                    "A battery backup so a feeding isn't skipped in a power outage.",
+                    "A stated bowl material (stainless or ceramic insert) over bare plastic, which traps "
+                    "odor."],
+             skip="You're home for every meal - a basic bowl is the simpler, cheaper choice.",
+             term="automatic cat feeder portion control battery backup"),
+        dict(id="litter-box", name="Covered litter boxes", call="Entry height, then filter venting", photo=40,
+             check=["Entry height relative to the cat's age/mobility - a high lip is hard for kittens and "
+                    "senior cats.",
+                    "A carbon filter vent built into the lid, not just a hood with no airflow.",
+                    "Interior floor space - a cover that shrinks the usable litter area defeats the "
+                    "point."],
+             skip="Your cat already avoids covered boxes - open-top is the right call for that cat, not "
+                  "a cover.",
+             term="covered cat litter box carbon filter"),
+        dict(id="wand-toy", name="Interactive wand toys", call="Line strength, then swap attachment", photo=41,
+             check=["A woven or braided line, not thin monofilament that snaps mid-play.",
+                    "A clip or velcro attachment so the feather/toy end can be swapped out as it wears.",
+                    "Wand length relative to the play space - longer wands keep hands clear of claws."],
+             skip="Your cat only responds to laser toys - a wand won't get used.",
+             term="interactive cat wand toy replacement attachments"),
+        dict(id="window-perch", name="Window perches", call="Weight rating, then mount type", photo=42,
+             check=["A stated weight rating with margin above your cat's actual weight, not just \"fits "
+                    "most cats\".",
+                    "Suction-cup mounts work on smooth glass only; a bracket/shelf style is the safer "
+                    "call on textured or older window frames.",
+                    "A raised lip or wall, since a flat perch invites a fall mid-nap."],
+             skip="Your window sill is already wide enough and gets used - don't add a redundant "
+                  "perch.",
+             term="cat window perch weight rated suction or bracket"),
+        dict(id="carrier", name="Cat carriers", call="Top-load vs front-load, then size", photo=43,
+             check=["Top-load or a zip-open top panel, not front-load only - getting a scared cat in and "
+                    "out is the real test.",
+                    "Size relative to the cat lying flat and turning around, not just \"fits most cats\" "
+                    "marketing.",
+                    "A removable top half or side panel, since some vets prefer to work with the cat "
+                    "still in the bottom half."],
+             skip="You're driving, not flying - a soft-sided sling carrier may be the lighter everyday "
+                  "choice instead.",
+             term="cat carrier top load vet visit"),
+    ],
+}
+
+
 # ---------------------------------------------------------------- last-minute holiday gift guide
 # WIDE_NET.md niche #6: the 1-20 Dec "late gift" surge, reusing items + photos already built for the
 # other four guides - $0 marginal cost, new combinable content for the Pinterest surge window.
@@ -892,9 +965,10 @@ def gifts_for_dog_people(c: dict) -> str:
     root = "../"
     by_id = {it["id"]: it for it in PICKS["feeding"]["items"] + PICKS["walks"]["items"]}
     amazon_items = [by_id[i] for i in DOG_GIFT_ITEM_IDS]
-    etsy_ids = ["Custom Pet Portrait Tee", "Oversized Custom Pet Tee", "Custom Pet Portrait Mug",
-                "Custom Pet Portrait Ornament"]
-    etsy_picks = [l for l in c["pets"] if short(l["title"]) in etsy_ids]
+    # matched by id, not title: the 23 custom pet shirts got style-first titles on 2026-12-13 and no
+    # longer carry a generic "Custom Pet Portrait Tee"/"Oversized Custom Pet Tee" title to match on
+    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370}
+    etsy_picks = [l for l in c["pets"] if l["id"] in etsy_cross_ids]
     etsy_cards = "\n".join(card(l, root) for l in etsy_picks)
     amazon_items_html = []
     for n, it in enumerate(amazon_items, 1):
@@ -930,6 +1004,48 @@ guides.</div></section>
     return page("Gifts for dog people - DripDrop", "Custom pet portraits plus a buying filter for "
                 "dog-gear gifts: the specs that decide feeding, walking and grooming gear.", body,
                 root, cls="pk-page")
+
+
+def gifts_for_cat_people(c: dict) -> str:
+    root = "../"
+    g = CAT_GIFTS
+    # matched by id, not title: the 23 custom pet shirts got style-first titles on 2026-12-13 and no
+    # longer carry a generic "Custom Pet Portrait Tee"/"Oversized Custom Pet Tee" title to match on
+    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370}
+    etsy_picks = [l for l in c["pets"] if l["id"] in etsy_cross_ids]
+    etsy_cards = "\n".join(card(l, root) for l in etsy_picks)
+    items_html = []
+    for n, it in enumerate(g["items"], 1):
+        checks = "".join(f"<li>{html.escape(x)}</li>" for x in it["check"])
+        items_html.append(f"""<article class="it" id="{it['id']}">
+  <figure><img src="../img/picks/photo_{it['photo']:02d}.jpg" alt="{html.escape(it['name'])} - generic example" loading="lazy">
+    <figcaption>AI-generated photo &middot; generic example, not a specific product</figcaption></figure>
+  <div class="tx">
+    <span class="num">{n:02d}</span>
+    <h2>{html.escape(it['name'])}</h2>
+    <span class="call">{html.escape(it['call'])}</span>
+    <h4>What to check</h4><ul>{checks}</ul>
+    <p class="skip"><b>Skip it if</b> {html.escape(it['skip'])}</p>
+    <a class="btn" href="{amazon_search(it['term'])}" target="_blank" rel="sponsored nofollow noopener">Search Amazon for {html.escape(it['name'].lower())} &rarr;</a>
+    <small class="ad">#ad &middot; affiliate link</small>
+  </div>
+</article>""")
+    body = f"""<main class="pmain">
+{disclosure_bar(root)}
+<section class="phero"><p class="kick">Gift guide</p><h1>Gifts for cat people</h1>
+<p class="sub">Start with something we actually make, then the Amazon buying filters for the gear
+that goes with it.</p></section>
+<section class="cross"><h3>Our own products</h3>
+<p>Custom pet portraits, made to order from your dog or cat's photo - our own designs, our own
+photos, shipped through our Etsy shop.</p>
+<div class="grid">{etsy_cards}</div></section>
+<section class="phero"><div class="notest"><b>We have not tested these Amazon products.</b> This
+section is a buying filter, not a review: it tells you which specs decide whether the gear works.</div></section>
+{''.join(items_html)}
+</main>"""
+    return page("Gifts for cat people - DripDrop", "Custom pet portraits plus a buying filter for "
+                "cat-gear gifts: the specs that decide scratching posts, feeders, litter boxes and "
+                "more.", body, root, cls="pk-page")
 
 
 def kitchen_gifts() -> str:
@@ -1006,6 +1122,7 @@ def links_page(c: dict) -> str:
     rows = [("Custom pet portrait tee", tee["url"]), ("Ugly Christmas sweaters", "../index.html#holiday"),
             ("Tie-dye & graphic tees", "../index.html#tees"), ("DripDrop Picks: pet gear filters (#ad)", "../picks/index.html"),
             ("Gifts for dog people (#ad)", "../picks/gifts-for-dog-people.html"),
+            ("Gifts for cat people (#ad)", "../picks/gifts-for-cat-people.html"),
             ("Kitchen gift guide (#ad)", "../picks/kitchen-gifts.html"),
             ("Home organization gift guide (#ad)", "../picks/home-organization.html"),
             ("Last-minute gift guide (#ad)", "../picks/last-minute-gifts.html"),
@@ -1206,6 +1323,7 @@ def main() -> None:
     files = {"index.html": home(c), "picks/index.html": picks_index(), "disclosure.html": disclosure(),
              "links/index.html": links_page(c), "free/index.html": free_page(), "books/index.html": books_index(),
              "picks/gifts-for-dog-people.html": gifts_for_dog_people(c),
+             "picks/gifts-for-cat-people.html": gifts_for_cat_people(c),
              "picks/kitchen-gifts.html": kitchen_gifts(),
              "picks/home-organization.html": home_organization(),
              "picks/last-minute-gifts.html": last_minute_gifts(c),
@@ -1230,7 +1348,8 @@ def main() -> None:
     for k in PICKS:
         t = files[f"picks/{k}.html"]
         assert AMAZON_SENTENCE in t and "#ad" in t and "We have not tested" in t and f"tag={TAG}" in t, k
-    for k in ("gifts-for-dog-people", "kitchen-gifts", "home-organization", "last-minute-gifts", "gift-books"):
+    for k in ("gifts-for-dog-people", "gifts-for-cat-people", "kitchen-gifts", "home-organization",
+              "last-minute-gifts", "gift-books"):
         t = files[f"picks/{k}.html"]
         assert AMAZON_SENTENCE in t and "#ad" in t and "We have not tested" in t and f"tag={TAG}" in t, k
     # books page: Amazon sentence + #ad present, no bare prices, every amazon.com link is sponsored+tagged
