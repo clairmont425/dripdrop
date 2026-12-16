@@ -531,6 +531,32 @@ because they change - check the retailer.</p></section></main>"""
 DOG_GIFT_ITEM_IDS = ["slow-feeder", "elevated-feeder", "lick-mat", "puzzle-toy", "harness",
                      "deshedding", "seat-cover"]
 
+# New content gap (2026-12-16, run 48): 2 categories genuinely not covered anywhere on the site -
+# feeding/walks/gifts-for-dog-people's 7 existing categories are bowls, mats, puzzles, harness,
+# brushes and a seat cover; nothing covers a crate or an ID tag. seat-cover's own "skip it if" line
+# ("Your dog rides in a crate") already names the crate as the adjacent alternative it never built.
+DOG_EXTRA_GIFTS = [
+    dict(id="travel-crate", photo=44, name="Travel crates", call="Crash-tested, then size",
+         check=["A crash-test rating from an independent lab (not just \"heavy-duty\" in the listing) "
+                "if it will ride in the car, not just the house.",
+                "Size measured with your dog standing and turning around inside, not \"fits most "
+                "dogs\" marketing.",
+                "A locking mechanism that needs two motions to open - a single-latch door can pop in "
+                "transit."],
+         skip="Your dog already has a crate that fits and isn't crash-rated for travel - a seat cover "
+              "or hammock may solve the actual problem cheaper.",
+         term="dog travel crate crash tested"),
+    dict(id="id-tag", photo=45, name="ID tags", call="Engraving depth, then ring strength",
+         check=["Deep, laser-engraved text, not stamped or printed - stamped tags wear illegible "
+                "within a year on an active dog.",
+                "A split ring rated for the tag's weight, since a bent or weak ring is the most common "
+                "way a tag is lost.",
+                "A phone number with an area code, not just a name - a found dog needs a way to call."],
+         skip="Your dog is chipped and never off-leash without you - a tag is still cheap insurance, "
+              "but it isn't a replacement for the chip.",
+         term="dog id tag deep engraved"),
+]
+
 KITCHEN_GIFTS = {
     "kicker": "Gift guide",
     "title": "Kitchen gifts",
@@ -964,7 +990,7 @@ including ones we don't link.</div></section>
 def gifts_for_dog_people(c: dict) -> str:
     root = "../"
     by_id = {it["id"]: it for it in PICKS["feeding"]["items"] + PICKS["walks"]["items"]}
-    amazon_items = [by_id[i] for i in DOG_GIFT_ITEM_IDS]
+    amazon_items = [by_id[i] for i in DOG_GIFT_ITEM_IDS] + DOG_EXTRA_GIFTS
     # matched by id, not title: the 23 custom pet shirts got style-first titles on 2026-12-13 and no
     # longer carry a generic "Custom Pet Portrait Tee"/"Oversized Custom Pet Tee" title to match on
     etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370}
