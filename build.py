@@ -28,6 +28,13 @@ IG = "https://www.instagram.com/dripdropgram/"
 SITE = "https://clairmont425.github.io/dripdrop/"
 IMPACT_META = "<meta name='impact-site-verification' value='78c583fb-7431-465a-86ca-7bddd8836b08'>"
 AMAZON_SENTENCE = "As an Amazon Associate I earn from qualifying purchases."
+# No-cookie visitor-count tag (money_engine/operator/ventures/affiliate run 52, 2026-12-18: neither
+# affiliate site has any analytics, so CJ's "state monthly sessions honestly" gate can't be cleared).
+# Inert until Nico signs up at goatcounter.com and GOATCOUNTER_SITE is set -- then every page gets
+# the single script tag automatically on the next rebuild, no further code change needed.
+GOATCOUNTER_SITE = os.environ.get("GOATCOUNTER_SITE", "").strip()
+ANALYTICS_TAG = (f'<script data-goatcounter="https://{GOATCOUNTER_SITE}.goatcounter.com/count" '
+                  f'async src="//gc.zgo.at/count.js"></script>') if GOATCOUNTER_SITE else ""
 
 
 def amazon_tag() -> str:
@@ -251,6 +258,7 @@ def page(title: str, desc: str, body: str, root: str, impact: bool = False, cls:
 <link rel="stylesheet" href="{root}assets/site.css">
 <link rel="icon" href="{root}assets/favicon.svg">
 {ld_script(ld) if ld else ''}
+{ANALYTICS_TAG}
 </head>
 <body class="{cls}">
 <header class="top">
