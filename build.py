@@ -185,6 +185,15 @@ PICKS = {
                         "Compartments you can actually get a sponge into."],
                  skip="Your dog gives up fast - start with a snuffle mat and work up.",
                  term="dog puzzle toy level 1"),
+            dict(id="snuffle-mat", photo=46, name="Snuffle mats", call="Washable fabric, then fastening",
+                 check=["Machine-washable fleece - a mat that can't go in a washer stays greasy and starts to "
+                        "smell within weeks of real use.",
+                        "A non-slip backing or corner loops, so the mat doesn't slide across the floor as your "
+                        "dog noses through it.",
+                        "Fabric strip density: denser strips hide kibble better and slow a fast eater down "
+                        "further, but take longer to wash clean."],
+                 skip="Your dog already eats slowly - a slow feeder bowl is the simpler fix.",
+                 term="dog snuffle mat washable"),
         ],
     },
     "walks": {
@@ -536,8 +545,8 @@ because they change - check the retailer.</p></section></main>"""
 # the dog-people guide; the kitchen guide is new content and ships text-only (criteria + search
 # links, same "we have not tested these" pattern as the other picks pages) rather than spend budget
 # on new generic stock photos this run.
-DOG_GIFT_ITEM_IDS = ["slow-feeder", "elevated-feeder", "lick-mat", "puzzle-toy", "harness",
-                     "deshedding", "seat-cover"]
+DOG_GIFT_ITEM_IDS = ["slow-feeder", "elevated-feeder", "lick-mat", "puzzle-toy", "snuffle-mat",
+                     "harness", "deshedding", "seat-cover"]
 
 # New content gap (2026-12-16, run 48): 2 categories genuinely not covered anywhere on the site -
 # feeding/walks/gifts-for-dog-people's 7 existing categories are bowls, mats, puzzles, harness,
