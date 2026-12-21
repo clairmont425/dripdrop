@@ -240,6 +240,13 @@ PICKS = {
                         "A tangle-free roller, so you aren't cutting hair off it every week."],
                  skip="Your vacuum already shipped with a pet tool - try it first.",
                  term="pet hair vacuum attachment turbo brush"),
+            dict(id="crate-pad", photo=47, name="Crate pads", call="Tray-fit, then washable cover",
+                 check=["A pad sized to your crate's actual floor tray, not just \"large\" or \"XL\" - a loose "
+                        "pad bunches up and gets kicked into a corner overnight.",
+                        "A removable, machine-washable cover, since this is the surface that takes the most wear.",
+                        "A non-slip bottom so the pad doesn't slide when your dog turns around inside."],
+                 skip="Your dog rides in a car more than a crate - a seat cover is the better buy.",
+                 term="dog crate pad washable non slip"),
         ],
     },
 }
@@ -546,7 +553,7 @@ because they change - check the retailer.</p></section></main>"""
 # links, same "we have not tested these" pattern as the other picks pages) rather than spend budget
 # on new generic stock photos this run.
 DOG_GIFT_ITEM_IDS = ["slow-feeder", "elevated-feeder", "lick-mat", "puzzle-toy", "snuffle-mat",
-                     "harness", "deshedding", "seat-cover"]
+                     "harness", "deshedding", "seat-cover", "crate-pad"]
 
 # New content gap (2026-12-16, run 48): 2 categories genuinely not covered anywhere on the site -
 # feeding/walks/gifts-for-dog-people's 7 existing categories are bowls, mats, puzzles, harness,
