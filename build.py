@@ -1017,8 +1017,9 @@ def gifts_for_dog_people(c: dict) -> str:
     amazon_items = [by_id[i] for i in DOG_GIFT_ITEM_IDS] + DOG_EXTRA_GIFTS
     # matched by id, not title: the 23 custom pet shirts got style-first titles on 2026-12-13 and no
     # longer carry a generic "Custom Pet Portrait Tee"/"Oversized Custom Pet Tee" title to match on
-    # 4641534250 (Two Pet Portrait, added 2026-12-22): fits both the dog and cat pages at once
-    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250}
+    # 4641534250 (Two Pet Portrait, added 2026-12-22) and 4643001960 (Pet Portrait Canvas, added
+    # 2026-12-23): both fit the dog and cat pages at once
+    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250, 4643001960}
     etsy_picks = [l for l in c["pets"] if l["id"] in etsy_cross_ids]
     etsy_cards = "\n".join(card(l, root) for l in etsy_picks)
     amazon_items_html = []
@@ -1062,8 +1063,9 @@ def gifts_for_cat_people(c: dict) -> str:
     g = CAT_GIFTS
     # matched by id, not title: the 23 custom pet shirts got style-first titles on 2026-12-13 and no
     # longer carry a generic "Custom Pet Portrait Tee"/"Oversized Custom Pet Tee" title to match on
-    # 4641534250 (Two Pet Portrait, added 2026-12-22): fits both the dog and cat pages at once
-    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250}
+    # 4641534250 (Two Pet Portrait, added 2026-12-22) and 4643001960 (Pet Portrait Canvas, added
+    # 2026-12-23): both fit the dog and cat pages at once
+    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250, 4643001960}
     etsy_picks = [l for l in c["pets"] if l["id"] in etsy_cross_ids]
     etsy_cards = "\n".join(card(l, root) for l in etsy_picks)
     items_html = []
