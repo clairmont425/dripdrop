@@ -1018,8 +1018,10 @@ def gifts_for_dog_people(c: dict) -> str:
     # matched by id, not title: the 23 custom pet shirts got style-first titles on 2026-12-13 and no
     # longer carry a generic "Custom Pet Portrait Tee"/"Oversized Custom Pet Tee" title to match on
     # 4641534250 (Two Pet Portrait, added 2026-12-22), 4643001960 (Pet Portrait Canvas, added
-    # 2026-12-23) and 4591644422 (Pet Blanket, added 2026-12-23): all fit the dog and cat pages at once
-    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250, 4643001960, 4591644422}
+    # 2026-12-23), 4591644422 (Pet Blanket, added 2026-12-23) and 4608032690 (Digital Pet Portrait
+    # download, added 2026-12-24): all fit the dog and cat pages at once
+    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250, 4643001960,
+                       4591644422, 4608032690}
     etsy_picks = [l for l in c["pets"] if l["id"] in etsy_cross_ids]
     etsy_cards = "\n".join(card(l, root) for l in etsy_picks)
     amazon_items_html = []
@@ -1045,7 +1047,7 @@ def gifts_for_dog_people(c: dict) -> str:
 that goes with it.</p></section>
 <section class="cross"><h3>Our own products</h3>
 <p>Custom pet portraits, made to order from your dog or cat's photo - our own designs, our own
-photos, shipped through our Etsy shop.</p>
+photos, available through our Etsy shop (most ship; the digital print downloads instantly).</p>
 <div class="grid">{etsy_cards}</div></section>
 <section class="phero"><div class="notest"><b>We have not tested these Amazon products.</b> This
 section is a buying filter, not a review: it tells you which specs decide whether the gear works,
@@ -1064,8 +1066,10 @@ def gifts_for_cat_people(c: dict) -> str:
     # matched by id, not title: the 23 custom pet shirts got style-first titles on 2026-12-13 and no
     # longer carry a generic "Custom Pet Portrait Tee"/"Oversized Custom Pet Tee" title to match on
     # 4641534250 (Two Pet Portrait, added 2026-12-22), 4643001960 (Pet Portrait Canvas, added
-    # 2026-12-23) and 4591644422 (Pet Blanket, added 2026-12-23): all fit the dog and cat pages at once
-    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250, 4643001960, 4591644422}
+    # 2026-12-23), 4591644422 (Pet Blanket, added 2026-12-23) and 4608032690 (Digital Pet Portrait
+    # download, added 2026-12-24): all fit the dog and cat pages at once
+    etsy_cross_ids = {4587453412, 4587487154, 4591632079, 4591644370, 4641534250, 4643001960,
+                       4591644422, 4608032690}
     etsy_picks = [l for l in c["pets"] if l["id"] in etsy_cross_ids]
     etsy_cards = "\n".join(card(l, root) for l in etsy_picks)
     items_html = []
@@ -1091,7 +1095,7 @@ def gifts_for_cat_people(c: dict) -> str:
 that goes with it.</p></section>
 <section class="cross"><h3>Our own products</h3>
 <p>Custom pet portraits, made to order from your dog or cat's photo - our own designs, our own
-photos, shipped through our Etsy shop.</p>
+photos, available through our Etsy shop (most ship; the digital print downloads instantly).</p>
 <div class="grid">{etsy_cards}</div></section>
 <section class="phero"><div class="notest"><b>We have not tested these Amazon products.</b> This
 section is a buying filter, not a review: it tells you which specs decide whether the gear works.</div></section>
